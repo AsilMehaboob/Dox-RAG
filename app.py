@@ -23,12 +23,16 @@ VECTOR_SIZE = 3072
 
 def load_mdx_files(folder_path="./docs"):
     docs = []
-    for file in os.listdir(folder_path):
-        if file.endswith(".mdx"):
-            with open(os.path.join(folder_path, file), "r", encoding="utf-8") as f:
-                text = f.read()
-                docs.append(Document(page_content=text, metadata={"source": file}))
+    for root, _, files in os.walk(folder_path):
+        for file in files:
+            if file.endswith(".mdx"):
+                file_path = os.path.join(root, file)
+                with open(file_path, "r", encoding="utf-8") as f:
+                    text = f.read()
+                    rel_path = os.path.relpath(file_path, folder_path)
+                    docs.append(Document(page_content=text, metadata={"source": rel_path}))
     return docs
+
 
 raw_docs = load_mdx_files()
 splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
