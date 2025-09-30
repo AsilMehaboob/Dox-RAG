@@ -1,0 +1,87 @@
+# Google Sheets Connector
+
+The **Google Sheets connector** allows you to read from and write to your spreadsheets.
+
+## Authentication
+
+Create a Connection to your Google account from the Flux dashboard, granting access to Google Sheets.
+
+## Triggers
+
+### New Row
+
+Triggers when a new row is added to the bottom of a specific worksheet. This is a polling trigger.
+
+- **Connector**: `google_sheets`
+- **Event**: `new_row`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Google connection ID
+- **`spreadsheet_id`** (string, required): The ID of the spreadsheet
+- **`sheet_name`** (string, required): The name of the specific worksheet
+
+## Actions
+
+### Add Row
+
+Appends a new row of data to the bottom of a worksheet.
+
+- **Connector**: `google_sheets`
+- **Action**: `add_row`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Google connection ID
+- **`spreadsheet_id`** (string, required): The ID of the spreadsheet
+- **`sheet_name`** (string, required): The name of the worksheet
+- **`row_values`** (array of strings, required): An array of values to insert. The order of values corresponds to the columns (A, B, C...)
+
+#### Example Action Definition
+
+```json
+{
+  "id": "action_log_lead",
+  "connector": "google_sheets",
+  "action": "add_row",
+  "config": {
+    "auth_id": "conn_google_abc",
+    "spreadsheet_id": "1aBcDeFgHiJkLmNoPqRsTuVwXyZ",
+    "sheet_name": "Leads",
+    "row_values": [
+      "{{trigger.body.name}}",
+      "{{trigger.body.email}}",
+      "{{trigger.body.company}}"
+    ]
+  }
+}
+```
+
+### Update Row
+
+Updates an existing row in a worksheet.
+
+- **Connector**: `google_sheets`
+- **Action**: `update_row`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Google connection ID
+- **`spreadsheet_id`** (string, required): The ID of the spreadsheet
+- **`sheet_name`** (string, required): The name of the worksheet
+- **`row_number`** (integer, required): The number of the row to update
+- **`row_values`** (array of strings, required): The new values for the row
+
+### Get Row
+
+Retrieves the values from a specific row.
+
+- **Connector**: `google_sheets`
+- **Action**: `get_row`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Google connection ID
+- **`spreadsheet_id`** (string, required): The ID of the spreadsheet
+- **`sheet_name`** (string, required): The name of the worksheet
+- **`row_number`** (integer, required): The number of the row to retrieve

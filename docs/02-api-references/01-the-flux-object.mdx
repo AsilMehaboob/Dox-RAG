@@ -1,0 +1,51 @@
+# The Flux Object
+
+The **Flux object** represents an automated workflow in your account.
+
+## Attributes
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `id` | string | Unique identifier for the object |
+| `object` | string | The type of object, always `flux` |
+| `name` | string | The name of the workflow |
+| `enabled` | boolean | Set to `false` to disable the workflow from running |
+| `created_at` | timestamp | Time at which the object was created |
+| `updated_at` | timestamp | Time at which the object was last updated |
+| `trigger` | object | The trigger step configuration. See [Trigger Object](./09-the-trigger-object.mdx) |
+| `steps` | array | An ordered list of action step configurations. See [Action Object](./10-the-action-object.mdx) |
+| `livemode` | boolean | `true` if the object exists in live mode or `false` if the object exists in test mode |
+
+## Example Object
+
+```json
+{
+  "id": "flux_1a2b3c4d5e",
+  "object": "flux",
+  "name": "New Customer Onboarding",
+  "enabled": true,
+  "created_at": "2023-10-27T10:00:00Z",
+  "updated_at": "2023-10-27T11:30:00Z",
+  "trigger": {
+    "id": "step_trigger_xyz",
+    "connector": "webhook",
+    "config": {
+      "url": "https://hooks.flux.example.com/catch/usr_abc/hook_123"
+    }
+  },
+  "steps": [
+    {
+      "id": "step_action_pqr",
+      "connector": "sendgrid",
+      "action": "send_email",
+      "config": {
+        "to": "{{ trigger.body.email }}",
+        "subject": "Welcome!",
+        "body": "Thanks for signing up.",
+        "auth_id": "conn_sendgrid_123"
+      }
+    }
+  ],
+  "livemode": true
+}
+```

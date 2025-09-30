@@ -1,0 +1,27 @@
+# The User Object
+
+The **User object** represents a member of your Flux organization.
+
+## Attributes
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `id` | string | Unique identifier for the object |
+| `object` | string | The type of object, always `user` |
+| `email` | string | The user's email address |
+| `name` | string | The user's full name |
+| `role` | string | The user's role in the organization. One of `admin`, `member`, `read_only` |
+| `created_at` | timestamp | Time at which the user was invited |
+
+## Example Object
+
+```json
+{
+  "id": "user_abc123",
+  "object": "user",
+  "email": "teammate@example.com",
+  "name": "Alex Doe",
+  "role": "member",
+  "created_at": "2023-10-25T12:00:00Z"
+}
+```

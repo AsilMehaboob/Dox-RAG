@@ -1,0 +1,65 @@
+# Slack Connector
+
+The **Slack connector** allows you to integrate your workflows with your Slack workspace.
+
+## Authentication
+
+Create a Connection to your Slack account from the Flux dashboard.
+
+## Triggers
+
+### New Message in Channel
+
+Triggers when a new message is posted in a specific public channel.
+
+- **Connector**: `slack`
+- **Event**: `new_message`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Slack connection ID
+- **`channel_id`** (string, required): The ID of the channel to monitor
+
+## Actions
+
+### Send Channel Message
+
+Posts a message to a channel.
+
+- **Connector**: `slack`
+- **Action**: `send_message`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Slack connection ID
+- **`channel_id`** (string, required): The channel, private group, or IM channel to send message to
+- **`text`** (string, required): The message text. Supports basic Slack mrkdwn
+- **`as_user`** (boolean, optional): Set to `true` to post as the authenticated user. Defaults to posting as a bot
+
+#### Example Action Definition
+
+```json
+{
+  "id": "action_slack_notify",
+  "connector": "slack",
+  "action": "send_message",
+  "config": {
+    "auth_id": "conn_slack_123",
+    "channel_id": "C0ABCDEFG",
+    "text": "New lead from webhook: {{trigger.body.name}}"
+  }
+}
+```
+
+### Send Direct Message
+
+Posts a direct message to a user.
+
+- **Connector**: `slack`
+- **Action**: `send_dm`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Slack connection ID
+- **`user_id`** (string, required): The ID of the user to send the message to
+- **`text`** (string, required): The message text

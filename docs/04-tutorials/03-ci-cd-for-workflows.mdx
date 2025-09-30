@@ -1,0 +1,147 @@
+# CI/CD for Workflows (Infrastructure as Code)
+
+As your use of Flux grows, you may want to manage your workflow definitions in version control (like Git) and automate their deployment. This approach, often called **Infrastructure as Code (IaC)**, brings consistency, history, and peer review to your automations.
+
+## Goal
+
+We will create a system where Flux definitions are stored as JSON files in a GitHub repository. When a change is pushed to the main branch, a GitHub Action will automatically create or update the corresponding Flux in our account.
+
+## Prerequisites
+
+- A GitHub repository to store your Flux definitions
+- A Flux API key stored as a repository secret in GitHub. Let's name it `FLUX_API_KEY`
+
+## Step 1: Storing Flux Definitions as JSON
+
+In your GitHub repository, create a directory called `fluxes`. Inside this directory, each `.json` file will represent a single Flux.
+
+The filename will be used as a unique identifier for our deployment script. It's a good practice to include a version number.
+
+**fluxes/new-lead-notifier-v1.json**
+
+```json
+{
+  "name": "New Lead Slack Notifier (v1)",
+  "enabled": true,
+  "trigger": {
+    "id": "trigger_lead",
+    "connector": "webhook",
+    "config": {}
+  },
+  "steps": [
+    {
+      "id": "action_slack",
+      "connector": "slack",
+      "action": "send_message",
+      "config": {
+        "auth_id": "conn_slack_123",
+        "channel": "C0ABC123",
+        "text": "A new lead has arrived!"
+      }
+    }
+  ]
+}
+```
+
+> **Important**: We need a way to link this file to a Flux in our account. We will store the `flux_id` in a separate mapping file once it's created. For now, we will identify Fluxes by their name.
+
+## Step 2: The Deployment Script
+
+This script will be run by our CI/CD pipeline. It will:
+
+1. List all Fluxes in our account
+2. Read the local JSON definition file
+3. Check if a Flux with the same name already exists
+4. If it exists, update it (PATCH)
+5. If it doesn't exist, create it (POST)
+
+Create a file `deploy.js` in the root of your repository.
+
+*(This is a simplified script. A production script would be more robust).*
+
+```javascript
+const fs = require('fs');
+const path = require('path');
+const axios = require('axios');
+
+const FLUX_API_KEY = process.env.FLUX_API_KEY;
+const API_BASE_URL = 'https://api.flux.example.com/v1';
+const FLUXES_DIR = path.join(__dirname, 'fluxes');
+
+const apiClient = axios.create({ /* ... axios setup ... */ });
+
+async function deployFlux(filePath) {
+  const fluxDefinition = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const fluxName = fluxDefinition.name;
+
+  // Find existing flux by name
+  const { data } = await apiClient.get('/fluxes?limit=100');
+  const existingFlux = data.data.find(f => f.name === fluxName);
+
+  if (existingFlux) {
+    console.log(`Updating existing Flux: ${fluxName} (ID: ${existingFlux.id})`);
+    await apiClient.patch(`/fluxes/${existingFlux.id}`, fluxDefinition);
+  } else {
+    console.log(`Creating new Flux: ${fluxName}`);
+    await apiClient.post('/fluxes', fluxDefinition);
+  }
+  console.log(`Successfully deployed ${fluxName}`);
+}
+
+async function main() {
+  const files = fs.readdirSync(FLUXES_DIR).filter(f => f.endsWith('.json'));
+  for (const file of files) {
+    await deployFlux(path.join(FLUXES_DIR, file));
+  }
+}
+
+main().catch(console.error);
+```
+
+## Step 3: GitHub Actions Workflow
+
+Now, let's automate the execution of our script. Create the following YAML file in your repository:
+
+**.github/workflows/deploy_fluxes.yml**
+
+```yaml
+name: Deploy Fluxes
+
+on:
+  push:
+    branches:
+      - main # Run only on pushes to the main branch
+    paths:
+      - 'fluxes/**' # Run only if files in the fluxes/ dir change
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install axios
+
+      - name: Deploy Flux Definitions
+        env:
+          FLUX_API_KEY: ${{ secrets.FLUX_API_KEY }}
+        run: node deploy.js
+```
+
+## How It Works
+
+Now, whenever you or a team member wants to change a workflow:
+
+1. **You modify** the corresponding JSON file in the `fluxes` directory
+2. **You commit** the change and push it to a branch
+3. **You open a Pull Request**. Your team can review the changes to the workflow definition just like any other code
+4. **Once the Pull Request is merged** into the main branch, the GitHub Action automatically triggers, running your `deploy.js` script and applying the changes to your Flux account
+
+This brings a robust, auditable, and collaborative process to managing your critical automations.

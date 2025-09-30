@@ -1,0 +1,55 @@
+# Testing Workflows
+
+Before activating a new Flux to run on live data, it's crucial to test it to ensure it behaves as expected. Flux provides a **"test mode"** and other tools to help you do this safely.
+
+## Test Mode vs. Live Mode
+
+The Flux API has two modes: **live** and **test**. The mode is determined by which API key you use for your requests.
+
+- **Live Mode**: Uses your `sk_live_...` keys. Interacts with real data and live third-party services
+- **Test Mode**: Uses your `sk_test_...` keys. Creates "test" objects that are kept completely separate from your live data
+
+When you create a Flux using a test API key, it will exist only in test mode. Its executions will not affect your live metrics or data.
+
+## Sending Test Data to a Webhook
+
+The easiest way to test a Flux is to trigger it with sample data. If your Flux uses a webhook trigger, you can simply send a POST request with a test payload to its URL.
+
+You can use tools like `curl` or Postman for this.
+
+### Example:
+
+```bash
+curl -X POST "https://hooks.flux.example.com/catch/..." \
+     -H "Content-Type: application/json" \
+     -d '{ "name": "Test User", "email": "test@example.com" }'
+```
+
+After sending the test data, you can check the execution history in your Flux dashboard or via the API to see if it ran successfully and if each step produced the correct output.
+
+## Using the "Trigger a Flux" API Endpoint
+
+For more programmatic testing, you can use the `POST /v1/fluxes/{flux_id}/trigger` endpoint. This allows you to start a Flux run and provide a specific payload directly, without needing to hit a public webhook URL.
+
+This is especially useful for automated testing suites.
+
+```bash
+curl -X POST "https://api.flux.example.com/v1/fluxes/flux_123/trigger" \
+     -H "Authorization: Bearer sk_test_..." \
+     -H "Content-Type: application/json" \
+     -d '{
+           "payload": { "name": "Another Test", "value": 42 }
+         }'
+```
+
+This will create a new test execution for `flux_123`.
+
+## Viewing Test Executions
+
+When you list executions using a test API key, you will only see test executions.
+
+```http
+GET /v1/executions
+```
+
+(using a test key) will return a list of all executions that were run in test mode. You can inspect these execution objects to debug your workflow's logic and data transformations.

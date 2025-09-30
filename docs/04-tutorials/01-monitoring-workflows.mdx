@@ -1,0 +1,121 @@
+# Monitoring Workflows Programmatically
+
+This tutorial demonstrates how you can use the Flux API to build a simple monitoring system for your workflows.
+
+## Goal
+
+We will write a script that runs periodically (e.g., via a cron job) to check for any failed Flux executions in the last hour and sends a summary report.
+
+## Technology
+
+We will use **Python** and the `requests` library for this example, but the principles apply to any language.
+
+## Prerequisites
+
+- Python 3 installed
+- The requests library (`pip install requests`)
+- A Flux API Key with `executions:read` permission
+- An email sending service or another way to send the final notification. For simplicity, we will just print the report
+
+## The Script
+
+This script will perform the following steps:
+
+1. Calculate the timestamp for one hour ago
+2. Make a request to the `GET /v1/executions` endpoint
+3. Filter the results to only include executions that have failed
+4. Construct a report of the failed executions
+5. Print the report
+
+Save the following code as `monitor_flux.py`:
+
+```python
+import requests
+import os
+from datetime import datetime, timedelta, timezone
+
+# --- Configuration ---
+FLUX_API_KEY = os.environ.get("FLUX_API_KEY")
+API_BASE_URL = "https://api.flux.example.com/v1"
+
+if not FLUX_API_KEY:
+    raise ValueError("Please set the FLUX_API_KEY environment variable.")
+
+# --- Main Logic ---
+def check_for_failed_runs():
+    """
+    Checks for failed Flux executions in the last hour and generates a report.
+    """
+    print("Checking for failed executions...")
+
+    headers = {
+        "Authorization": f"Bearer {FLUX_API_KEY}",
+        "Content-Type": "application/json"
+    }
+
+    # We can filter by status directly in the API call
+    params = {
+        "status": "failed",
+        "limit": 100 # Get up to 100 failed runs
+    }
+
+    try:
+        response = requests.get(f"{API_BASE_URL}/executions", headers=headers, params=params)
+        response.raise_for_status() # Raises an exception for 4xx/5xx errors
+    except requests.exceptions.RequestException as e:
+        print(f"Error fetching executions: {e}")
+        return
+
+    executions = response.json().get("data", [])
+
+    # Further filter by time in the script
+    one_hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
+    recent_failures = [
+        exec for exec in executions
+        if datetime.fromisoformat(exec['created_at'].replace("Z", "+00:00")) > one_hour_ago
+    ]
+
+    if not recent_failures:
+        print("No failed executions found in the last hour. All good!")
+        return
+
+    # --- Build the Report ---
+    report = "## Flux Execution Failure Report ##\n\n"
+    report += f"Found {len(recent_failures)} failed execution(s) in the last hour.\n\n"
+
+    for failure in recent_failures:
+        report += "---------------------------------\n"
+        report += f"Execution ID: {failure['id']}\n"
+        report += f"Flux ID:      {failure['flux_id']}\n"
+        report += f"Failed At:    {failure['finished_at']}\n"
+        # Find the actual error message from the step logs
+        error_message = "Could not determine error."
+        for step in failure.get('step_logs', []):
+            if step['status'] == 'failed' and step.get('error'):
+                error_message = step['error'].get('message', 'Unknown error.')
+                break
+        report += f"Error:        {error_message}\n"
+
+    print(report)
+    # In a real application, you would send this report via email or Slack.
+    # send_email("admin@example.com", "Flux Failure Alert", report)
+
+if __name__ == "__main__":
+    check_for_failed_runs()
+```
+
+## How to Run
+
+Set your API key as an environment variable:
+
+```bash
+export FLUX_API_KEY="sk_live_yourkeyhere"
+```
+
+Run the script from your terminal:
+
+```bash
+python monitor_flux.py
+```
+
+You can now set this script up to run automatically every hour using a tool like **cron** on Linux/macOS or **Task Scheduler** on Windows. This simple setup provides a powerful, custom monitoring solution for your critical workflows.

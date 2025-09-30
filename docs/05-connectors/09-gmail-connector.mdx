@@ -1,0 +1,56 @@
+# Gmail Connector
+
+The **Gmail connector** lets you read and send emails from your Gmail account.
+
+## Authentication
+
+Create a Connection to your Google account from the Flux dashboard, granting access to Gmail.
+
+## Triggers
+
+### New Email
+
+Triggers when a new email is received in your inbox. This is a polling trigger.
+
+- **Connector**: `gmail`
+- **Event**: `new_email`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Google connection ID
+- **`folder`** (string, optional): The folder to watch. Defaults to INBOX
+- **`from_email`** (string, optional): Filter for emails from a specific address
+
+## Actions
+
+### Send Email
+
+Composes and sends a new email.
+
+- **Connector**: `gmail`
+- **Action**: `send_email`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Google connection ID
+- **`to`** (string, required): The recipient's email address. Can be a comma-separated list
+- **`subject`** (string, required): The email subject line
+- **`body`** (string, required): The content of the email. Can be plain text or HTML
+- **`cc`** (string, optional): CC recipients
+- **`bcc`** (string, optional): BCC recipients
+
+#### Example Action Definition
+
+```json
+{
+  "id": "action_send_welcome_email",
+  "connector": "gmail",
+  "action": "send_email",
+  "config": {
+    "auth_id": "conn_google_123",
+    "to": "{{trigger.body.email}}",
+    "subject": "Welcome to Our Service!",
+    "body": "Hi {{trigger.body.name}},<br><p>Thanks for signing up!</p>"
+  }
+}
+```

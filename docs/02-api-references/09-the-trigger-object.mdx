@@ -1,0 +1,47 @@
+# The Trigger Object
+
+The **Trigger object** is part of a Flux object and defines what event starts the workflow.
+
+## Attributes
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `id` | string | A unique identifier for the step within the Flux. You will define this when creating a Flux. It's recommended to prefix with `trigger_`. E.g., `trigger_new_lead` |
+| `connector` | string | The name of the service or app that the trigger connects to (e.g., `github`, `stripe`, `webhook`) |
+| `event` | string | The specific event the trigger is listening for (e.g., `new_commit`). Not applicable for all connectors |
+| `config` | object | Configuration details specific to the trigger, such as resource IDs to monitor or authentication details |
+
+## The config Object
+
+The contents of the `config` object vary depending on the connector.
+
+### Common config Attributes:
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `auth_id` | string | The ID of the Connection object to use for authentication, if required by the connector |
+
+### Example (webhook connector):
+
+```json
+{
+  "id": "trigger_webhook",
+  "connector": "webhook",
+  "config": {
+    "url": "https://hooks.flux.example.com/catch/usr_abc/hook_123"
+  }
+}
+```
+
+### Example (stripe connector):
+
+```json
+{
+  "id": "trigger_stripe",
+  "connector": "stripe",
+  "event": "charge.succeeded",
+  "config": {
+    "auth_id": "conn_stripe_456"
+  }
+}
+```

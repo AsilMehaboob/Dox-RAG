@@ -1,0 +1,68 @@
+# Executions
+
+An **Execution** represents a single run of a Flux workflow. Every time a Flux is triggered, a new execution record is created.
+
+## The Execution Lifecycle
+
+An execution progresses through several states:
+
+- **`started`**: The trigger event has occurred, and the Flux has begun to run
+- **`running`**: The action steps of the Flux are currently being processed
+- **`succeeded`**: All steps in the Flux completed successfully
+- **`failed`**: An error occurred in one of the steps, and the Flux stopped
+- **`cancelled`**: The execution was manually stopped by a user
+
+## The Execution Object
+
+The Execution object provides detailed information about a specific run of a Flux, including its status, timing, and the data that was processed. This is invaluable for monitoring and debugging your workflows.
+
+### Attributes
+
+- **`id`** (string): Unique identifier for the execution
+- **`flux_id`** (string): The ID of the Flux that was run
+- **`status`** (string): The current state of the execution (e.g., succeeded, failed)
+- **`created_at`** (timestamp): When the execution started
+- **`finished_at`** (timestamp): When the execution completed
+- **`trigger_data`** (object): The initial data received by the trigger that started the Flux
+- **`steps`** (array of objects): A detailed log of each step that was executed, including its status, input data, and output data
+
+### Example Execution Object
+
+```json
+{
+  "id": "exec_9z8y7x6w",
+  "flux_id": "flux_1a2b3c4d5e",
+  "status": "succeeded",
+  "created_at": "2023-10-27T14:05:10Z",
+  "finished_at": "2023-10-27T14:05:12Z",
+  "trigger_data": {
+    "body": {
+      "name": "Jane Doe",
+      "email": "jane.doe@example.com"
+    }
+  },
+  "steps": [
+    {
+      "step_id": "step_trigger_xyz",
+      "status": "succeeded",
+      "output": {
+        "body": { "name": "Jane Doe", "email": "jane.doe@example.com" }
+      }
+    },
+    {
+      "step_id": "step_action_pqr",
+      "status": "succeeded",
+      "input": {
+        "to": "jane.doe@example.com",
+        "subject": "Welcome!",
+        "body": "Thanks for signing up."
+      },
+      "output": {
+        "message_id": "msg_12345"
+      }
+    }
+  ]
+}
+```
+
+By querying the Executions API endpoint, you can programmatically monitor the health of your workflows and diagnose any issues that arise.

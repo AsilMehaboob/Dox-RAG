@@ -1,0 +1,108 @@
+# Creating Your First Flux via the API
+
+This tutorial will guide you through creating a simple but complete workflow using the Flux API.
+
+## Goal
+
+We will build a Flux that is triggered by a webhook and then sends a customized message to a Slack channel.
+
+## Prerequisites
+
+- A Flux account and your API Key
+- A connection to Slack established in your Flux dashboard. See [Connections](../01-core-concepts/04-connections.mdx)
+- The ID of your Slack connection (`conn_...`). You can get this by listing your connections via the API
+- The ID of the Slack channel you want to post to (e.g., `C012AB3CD`)
+
+## Step 1: Define the Flux Structure
+
+We need to create a JSON object that defines our workflow. It will have a name, a trigger, and an array of steps.
+
+- **Trigger**: We'll use the webhook connector. We'll give it a unique ID within our Flux, `trigger_new_lead`
+- **Action**: We'll use the slack connector and the `send_message` action. We'll give it the ID `action_notify_slack`
+
+Here is the complete JSON payload. We are using data mapping to pull the name and email from the webhook body into our Slack message.
+
+```json
+{
+  "name": "New Lead Slack Notifier",
+  "trigger": {
+    "id": "trigger_new_lead",
+    "connector": "webhook",
+    "config": {}
+  },
+  "steps": [
+    {
+      "id": "action_notify_slack",
+      "connector": "slack",
+      "action": "send_message",
+      "config": {
+        "auth_id": "YOUR_SLACK_CONNECTION_ID",
+        "channel": "YOUR_SLACK_CHANNEL_ID",
+        "text": "New lead received!\nName: {{trigger_new_lead.body.name}}\nEmail: {{trigger_new_lead.body.email}}"
+      }
+    }
+  ]
+}
+```
+
+> **Remember**: Replace `YOUR_SLACK_CONNECTION_ID` and `YOUR_SLACK_CHANNEL_ID` with your actual values.
+
+## Step 2: Create the Flux
+
+Now, we'll send this JSON payload to the `POST /v1/fluxes` endpoint to create the workflow.
+
+Use curl in your terminal. Replace `YOUR_API_KEY` and update the JSON payload.
+
+```bash
+curl -X POST "https://api.flux.example.com/v1/fluxes" \
+     -H "Authorization: Bearer YOUR_API_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "name": "New Lead Slack Notifier",
+           "trigger": {
+             "id": "trigger_new_lead",
+             "connector": "webhook",
+             "config": {}
+           },
+           "steps": [
+             {
+               "id": "action_notify_slack",
+               "connector": "slack",
+               "action": "send_message",
+               "config": {
+                 "auth_id": "YOUR_SLACK_CONNECTION_ID",
+                 "channel": "YOUR_SLACK_CHANNEL_ID",
+                 "text": "New lead received!\nName: {{trigger_new_lead.body.name}}\nEmail: {{trigger_new_lead.body.email}}"
+               }
+             }
+           ]
+         }'
+```
+
+## Step 3: Get the Webhook URL
+
+The API response from the previous step will be the full Flux object. Find the `trigger.config.url` field in the response. This is the unique URL for your new trigger.
+
+It will look something like this:
+```
+https://hooks.flux.example.com/catch/usr_123/h_abc...
+```
+
+## Step 4: Test the Flux
+
+Let's trigger the workflow! Send a test POST request to your new webhook URL with some sample data.
+
+```bash
+curl -X POST "YOUR_WEBHOOK_URL" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "name": "John Smith",
+           "email": "john.smith@example.com"
+         }'
+```
+
+You should see a new message appear in your Slack channel almost instantly!
+
+## Congratulations! 🎉
+
+You have created and triggered your first workflow entirely through the Flux API.

@@ -1,0 +1,43 @@
+# Webhook Connector
+
+The **Webhook connector** is one of the most versatile tools in Flux. It allows you to create workflows that can be triggered by almost any service that can send an HTTP request.
+
+## Triggers
+
+### Webhook
+
+This is the primary trigger for this connector. When you add it to a Flux, it generates a unique URL. Any POST, GET, or PUT request sent to this URL will trigger the workflow.
+
+#### Configuration
+
+This trigger has no special configuration. The URL is generated for you when the Flux is created.
+
+#### Output
+
+The data from the incoming request is available in the trigger's output:
+
+- **`{{trigger.body}}`**: The JSON payload from the request body
+- **`{{trigger.headers}}`**: An object containing the request headers
+- **`{{trigger.query_params}}`**: An object containing the URL query parameters
+
+#### Example Flux Definition
+
+```json
+{
+  "name": "Webhook Listener",
+  "trigger": {
+    "id": "trigger_webhook",
+    "connector": "webhook",
+    "config": {}
+  },
+  "steps": [
+    // ... actions that use the webhook data
+  ]
+}
+```
+
+When this flux is created, the API response will contain the generated URL in `trigger.config.url`.
+
+## Actions
+
+The Webhook connector does not have any actions. It is used exclusively for triggering workflows. To make HTTP requests as part of a workflow, use the "HTTP" or "API Request" connector.

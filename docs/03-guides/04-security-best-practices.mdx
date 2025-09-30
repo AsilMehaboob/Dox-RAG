@@ -1,0 +1,40 @@
+# Security Best Practices
+
+When working with the Flux API, it's important to follow security best practices to protect your data and your customers' data.
+
+## 1. Keep Your API Keys Secret
+
+Your API keys grant access to your Flux account. **Treat them like passwords**.
+
+- ❌ **Do not** embed API keys directly in client-side code (e.g., in a mobile app or a public website)
+- ❌ **Do not** commit your API keys to version control (e.g., Git, GitHub). Use environment variables or a secrets management system instead
+- ✅ **Generate new keys** if you suspect a key has been compromised
+
+## 2. Use Scoped API Keys
+
+Create API keys with the **minimum permissions necessary** for the application. This is the principle of least privilege.
+
+For example, if an application only needs to read workflow execution data, create an API key with only the `executions:read` scope. If that key is ever compromised, an attacker will not be able to modify or delete your workflows.
+
+## 3. Rotate Your API Keys
+
+Regularly rotate your API keys (i.e., generate a new key and delete the old one). This reduces the window of opportunity for an attacker if a key is ever exposed. 
+
+> **Recommendation**: Rotate keys at least once a year or more frequently for critical applications.
+
+## 4. Secure Your Webhooks
+
+If your Flux is triggered by a webhook, anyone who knows the URL can potentially send data to it. To secure your webhook:
+
+### Use hard-to-guess URLs
+Flux generates secure, random URLs by default.
+
+### Implement a signing secret
+In your webhook trigger configuration in Flux, you can set a secret key. Your application that sends the webhook should then create a signature for each payload using this secret (e.g., an HMAC-SHA256 hash).
+
+### Verify the signature
+In your Flux, add a "code" or "filter" step as the first action. This step should recalculate the signature based on the incoming payload and the stored secret. If the signatures don't match, stop the workflow. This ensures that the request genuinely came from your application.
+
+## 5. Monitor Your Account Activity
+
+Regularly review the execution history in your Flux dashboard and audit logs (available on Enterprise plans) for any suspicious activity. Use the API to monitor for unexpected spikes in executions or errors.

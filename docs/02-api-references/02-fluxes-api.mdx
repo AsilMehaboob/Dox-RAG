@@ -1,0 +1,88 @@
+# API Reference: Fluxes
+
+The **Fluxes API** allows you to manage your workflows programmatically.
+
+## Create a Flux
+
+Creates a new Flux.
+
+```http
+POST /v1/fluxes
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | string | Yes | The name of the workflow |
+| `enabled` | boolean | No | Whether the Flux is enabled. Defaults to `true` |
+| `trigger` | object | Yes | The trigger configuration |
+| `steps` | array | Yes | An array of action step configurations |
+
+### Returns
+
+Returns a [Flux object](./01-the-flux-object.mdx) if the call is successful.
+
+## Retrieve a Flux
+
+Retrieves the details of an existing Flux.
+
+```http
+GET /v1/fluxes/{flux_id}
+```
+
+### Returns
+
+Returns a [Flux object](./01-the-flux-object.mdx) if a valid ID was provided. Returns a 404 error otherwise.
+
+## Update a Flux
+
+Updates the specified Flux by setting the values of the parameters passed.
+
+```http
+PATCH /v1/fluxes/{flux_id}
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | string | No | The updated name of the workflow |
+| `enabled` | boolean | No | Update the enabled status |
+| `trigger` | object | No | The updated trigger configuration |
+| `steps` | array | No | The updated array of action steps |
+
+### Returns
+
+Returns the updated [Flux object](./01-the-flux-object.mdx).
+
+## List all Fluxes
+
+Returns a list of your Fluxes.
+
+```http
+GET /v1/fluxes
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | integer | No | A limit on the number of objects to be returned. Range is 1-100. Defaults to 10 |
+| `cursor` | string | No | A cursor for use in pagination |
+
+### Returns
+
+A dictionary with a `data` property containing an array of [Flux objects](./01-the-flux-object.mdx), and a pagination object.
+
+## Delete a Flux
+
+Permanently deletes a Flux. It cannot be undone.
+
+```http
+DELETE /v1/fluxes/{flux_id}
+```
+
+### Returns
+
+Returns an object with a `deleted` key and a value of `true` if the deletion was successful.

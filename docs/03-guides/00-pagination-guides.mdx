@@ -1,0 +1,88 @@
+# Working with Pagination
+
+When you request a list of resources from the Flux API (like Fluxes or Executions), the results are paginated to make them easier to handle. This guide explains how to work with our **cursor-based pagination system**.
+
+## Understanding Cursor Pagination
+
+Instead of using traditional page numbers (e.g., `page=2`), our API uses a **"cursor"**. A cursor is a pointer to a specific item in the list of data. To get the next set of results, you provide the cursor from the last response.
+
+This method is more efficient and reliable, especially when data is being added or removed frequently.
+
+## How to Paginate
+
+### 1. Make your initial request
+
+You can optionally include a `limit` parameter to control the number of items per page (default is 10, max is 100).
+
+```http
+GET /v1/fluxes?limit=2
+```
+
+### 2. Check the response
+
+The response will contain a `data` array with the items and a pagination object.
+
+```json
+{
+  "data": [
+    { "id": "flux_aaa", "name": "Flux A" },
+    { "id": "flux_bbb", "name": "Flux B" }
+  ],
+  "pagination": {
+    "has_more": true,
+    "next_cursor": "cGFnZT1iYmI"
+  }
+}
+```
+
+### 3. Use the next_cursor to get the next page
+
+If `has_more` is `true`, it means there are more results. Take the value of `next_cursor` and include it in your next request as the cursor query parameter.
+
+```http
+GET /v1/fluxes?limit=2&cursor=cGFnZT1iYmI
+```
+
+### 4. Repeat until has_more is false
+
+Continue this process until the pagination object in the response has `has_more: false`. This indicates you've reached the end of the list.
+
+```json
+{
+  "data": [
+    { "id": "flux_ccc", "name": "Flux C" }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}
+```
+
+## Example Loop (Pseudocode)
+
+Here's how you might implement this logic in your code to fetch all Fluxes.
+
+```python
+all_fluxes = []
+cursor = None
+has_more = True
+
+while has_more:
+  # Construct the URL with the cursor if it exists
+  url = "/v1/fluxes?limit=100"
+  if cursor:
+    url += "&cursor=" + cursor
+
+  # Make the API request
+  response = api_get(url)
+
+  # Add the fetched data to our list
+  all_fluxes.extend(response.data)
+
+  # Update our loop control variables
+  has_more = response.pagination.has_more
+  cursor = response.pagination.next_cursor
+
+# Now all_fluxes contains every flux in the account
+```

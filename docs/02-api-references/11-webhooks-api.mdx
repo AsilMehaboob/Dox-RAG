@@ -1,0 +1,54 @@
+# API Reference: Webhooks
+
+**Webhook triggers** are a core part of Flux. While the webhook URL is generated as part of the trigger configuration when you create a Flux, this section explains how to send data to that URL.
+
+## Sending a Webhook
+
+To trigger a Flux that uses a webhook trigger, you need to send an HTTP request to the unique URL provided in the trigger's configuration.
+
+### Endpoint
+
+```http
+POST {webhook_url}
+```
+
+The `{webhook_url}` is the URL found in the `trigger.config.url` field of your Flux object.
+
+### Request Body
+
+You can send any valid JSON object as the request body. This data will be available to all subsequent steps in your Flux under the trigger's output.
+
+For example, if your trigger has the id of `trigger_form_submit`, the data you send will be accessible as `{{trigger_form_submit.body}}`.
+
+### Headers
+
+You can also send custom headers with your request. These will be available under `{{trigger_form_submit.headers}}`.
+
+### Example Request
+
+Let's say your webhook URL is `https://hooks.flux.example.com/catch/usr_abc/hook_123`.
+
+Here's an example curl command to trigger the associated Flux:
+
+```bash
+curl -X POST "https://hooks.flux.example.com/catch/usr_abc/hook_123" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "name": "Acme Corp",
+           "email": "contact@acme.example.com",
+           "plan": "premium"
+         }'
+```
+
+### Response
+
+If the webhook is received successfully, the API will respond with an HTTP 200 OK and a simple JSON body. This response only confirms receipt; it does not indicate the success of the Flux execution itself.
+
+```json
+{
+  "status": "success",
+  "execution_id": "exec_abc123xyz"
+}
+```
+
+You can then use the `execution_id` to query the [Executions API](./04-executions-api.mdx) to track the status of the workflow run.

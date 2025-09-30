@@ -1,0 +1,63 @@
+# Combining the API and Webhooks
+
+While you can build powerful workflows using just the API or just the UI, combining them unlocks even more sophisticated use cases. This guide explores a pattern where a workflow is triggered by a webhook, performs some actions, and then uses the Flux API within the workflow itself to get metadata or control other workflows.
+
+## Use Case: Dynamic Workflow Orchestration
+
+Imagine you have a **"master" workflow** that orchestrates other **"child" workflows**.
+
+- **Master Flux**: Triggered by a webhook. Based on the payload, it decides which child workflow to trigger
+- **Child Fluxes**: A set of specialized workflows that perform specific tasks
+
+To achieve this, the master workflow needs to be able to trigger another workflow. It can do this by using a **"Make an API Request"** action step to call the Flux API's `POST /v1/fluxes/{flux_id}/trigger` endpoint.
+
+## Example: A/B Testing Email Campaigns
+
+Let's say we want to A/B test two different onboarding email sequences.
+
+- **Flux A** (`flux_onboarding_a`): Sends the "Blue" version of the welcome emails
+- **Flux B** (`flux_onboarding_b`): Sends the "Green" version of the welcome emails
+- **Master Flux** (`flux_router`): Decides whether to trigger A or B for a new user
+
+### Setup
+
+1. **Create Flux A and Flux B**. Make sure their triggers are set to manual or webhook
+2. **Create the Master flux_router** with a webhook trigger
+
+The `flux_router` workflow will look like this:
+
+**Trigger**: Webhook receives new user data (e.g., `{"email": "...", "user_id": "..."}`)
+
+**Step 1: A/B Logic**. A "Code" step with simple Javascript to decide which path to take.
+
+```javascript
+// A simple way to split traffic 50/50
+if (parseInt(input.user_id.slice(-1), 16) % 2 === 0) {
+  return { flux_to_trigger: 'flux_onboarding_a' };
+} else {
+  return { flux_to_trigger: 'flux_onboarding_b' };
+}
+```
+
+**Step 2: Trigger Child Flux**. A "HTTP Request" action step configured to call the Flux API.
+
+- **Method**: `POST`
+- **URL**: `https://api.flux.example.com/v1/fluxes/{{step_1.flux_to_trigger}}/trigger`
+- **Headers**:
+  - `Authorization: Bearer YOUR_FLUX_API_KEY`
+  - `Content-Type: application/json`
+- **Body**:
+
+```json
+{
+  "payload": {
+    "email": "{{trigger.body.email}}"
+  }
+}
+```
+
+## How it works
+
+When a new user signs up, your system calls the webhook for `flux_router`. The router then decides which of the child onboarding fluxes to run and triggers it by making an API call to Flux itself, passing along the user's email.
+
+This pattern allows you to create **dynamic, meta-workflows** that can manage and orchestrate other automations in your account.

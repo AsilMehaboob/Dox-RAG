@@ -1,0 +1,71 @@
+# API Reference: Users
+
+The **Users API** allows you to manage the members of your Flux organization. You must be an admin to use these endpoints.
+
+## Invite a User
+
+Invites a new user to your organization. An invitation email will be sent to the user.
+
+```http
+POST /v1/users/invite
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | string | Yes | The email address of the user to invite |
+| `role` | string | No | The role to assign to the user. `member` or `read_only`. Defaults to `member` |
+
+### Returns
+
+Returns a [User object](./07-the-user-object.mdx) for the newly invited user.
+
+## List all Users
+
+Returns a list of users in your organization.
+
+```http
+GET /v1/users
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | integer | No | A limit on the number of objects to be returned. Range is 1-100. Defaults to 10 |
+| `cursor` | string | No | A cursor for use in pagination |
+
+### Returns
+
+A dictionary with a `data` property containing an array of [User objects](./07-the-user-object.mdx), and a pagination object.
+
+## Update a User
+
+Updates a user's role.
+
+```http
+PATCH /v1/users/{user_id}
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | string | Yes | The new role for the user. `admin`, `member`, or `read_only` |
+
+### Returns
+
+Returns the updated [User object](./07-the-user-object.mdx).
+
+## Remove a User
+
+Removes a user from your organization. This cannot be undone.
+
+```http
+DELETE /v1/users/{user_id}
+```
+
+### Returns
+
+Returns an object with a `deleted` key and a value of `true` if the deletion was successful.

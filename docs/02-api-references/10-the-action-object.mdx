@@ -1,0 +1,68 @@
+# The Action Object
+
+The **Action object** is part of a Flux object's steps array. It defines a task to be performed in the workflow.
+
+## Attributes
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `id` | string | A unique identifier for the step within the Flux. You will define this when creating a Flux. It's recommended to prefix with `action_`. E.g., `action_send_email` |
+| `connector` | string | The name of the service or app that the action connects to (e.g., `slack`, `google_sheets`) |
+| `action` | string | The specific operation to perform (e.g., `send_message`, `create_row`) |
+| `config` | object | Configuration details for the action, including data mappings |
+
+## The config Object
+
+The contents of the `config` object vary depending on the connector and action. This is where you map data from previous steps.
+
+### Common config Attributes:
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `auth_id` | string | The ID of the Connection object to use for authentication, if required by the connector |
+
+## Data Mapping
+
+Use the `{{step_id.output_path}}` syntax to map data.
+
+- **`step_id`** is the id of the trigger or a preceding action step
+- **`output_path`** is a dot-notation path to the desired field in the output of that step
+
+### Example (slack connector):
+
+This action sends a message to Slack using data from the trigger.
+
+```json
+{
+  "id": "action_notify_slack",
+  "connector": "slack",
+  "action": "send_message",
+  "config": {
+    "auth_id": "conn_slack_789",
+    "channel": "C012AB3CD",
+    "text": "New issue created in GitHub: {{trigger_github.title}}. URL: {{trigger_github.html_url}}"
+  }
+}
+```
+
+### Example (google_sheets connector):
+
+This action adds a new row to a spreadsheet.
+
+```json
+{
+  "id": "action_add_row",
+  "connector": "google_sheets",
+  "action": "create_row",
+  "config": {
+    "auth_id": "conn_gsheets_abc",
+    "spreadsheet_id": "1aBcDeFgHiJkLmNoP",
+    "sheet_name": "Leads",
+    "row_values": [
+      "{{trigger_webhook.body.name}}",
+      "{{trigger_webhook.body.email}}",
+      "{{trigger_webhook.body.company}}"
+    ]
+  }
+}
+```

@@ -1,0 +1,38 @@
+# Going Live Checklist
+
+You've built and tested your integration with the Flux API. Congratulations! Before you launch your application and start processing real data, run through this checklist to ensure a smooth transition from development to production.
+
+## 1. Switch to Live API Keys
+
+- [ ] Replace all instances of your test API keys (`sk_test_...`) with your live API keys (`sk_live_...`)
+- [ ] Ensure your live keys are stored securely as environment variables or secrets, not in your codebase
+
+## 2. Configure Live Connections
+
+- [ ] In the Flux dashboard, ensure you have created Connection objects for the live, production versions of your third-party services (e.g., connect to your production Salesforce account, not the sandbox)
+- [ ] Update your Flux definitions to use the IDs of these live Connection objects
+
+## 3. Finalize Error Handling
+
+- [ ] Review your workflows. Do they have appropriate retry policies for steps that might fail intermittently?
+- [ ] Have you set up `on_error` steps to send notifications or log critical failures?
+- [ ] Does your application code gracefully handle API errors (e.g., 4xx and 5xx status codes)?
+
+## 4. Set Up Monitoring and Alerting
+
+- [ ] Who should be notified if a critical workflow fails? Set up a Flux that triggers on a failed execution and sends an email or Slack message to your team
+- [ ] Monitor your API usage against your rate limits. Consider setting up alerts if you are close to exceeding your limit
+
+## 5. Review Security
+
+- [ ] Have you removed any debugging code or logs that might expose sensitive data?
+- [ ] Are you using scoped API keys with the minimum required permissions?
+- [ ] If using webhooks, have you implemented signature verification to secure the endpoint?
+
+## 6. Perform a Final End-to-End Test
+
+- [ ] Run one final test in the live environment with a non-critical piece of data to ensure everything works as expected from start to finish. For example, use a test credit card number for a Stripe workflow or a test email address for a marketing workflow
+
+---
+
+**Once you've checked all these boxes, you're ready to go live!** 🚀

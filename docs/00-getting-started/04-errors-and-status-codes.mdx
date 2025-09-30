@@ -1,0 +1,56 @@
+# Errors and Status Codes
+
+The Flux API uses conventional HTTP status codes to indicate the success or failure of an API request.
+
+## HTTP Status Codes Summary
+
+- **2xx - Success**: The request was successfully received, understood, and accepted.
+- **4xx - Client Error**: The request contains bad syntax or cannot be fulfilled.
+- **5xx - Server Error**: The server failed to fulfill an apparently valid request.
+
+## Common Status Codes
+
+| Code | Meaning | Description |
+|------|---------|-------------|
+| **200** | OK | The request was successful. |
+| **201** | Created | The resource was created successfully. |
+| **204** | No Content | The request was successful, but there is no content to return. |
+| **400** | Bad Request | The request was malformed, e.g., invalid JSON or missing parameters. |
+| **401** | Unauthorized | No valid API key provided. |
+| **403** | Forbidden | The API key doesn't have permissions to perform the request. |
+| **404** | Not Found | The requested resource could not be found. |
+| **429** | Too Many Requests | You've exceeded your rate limit. |
+| **500** | Internal Server Error | Something went wrong on our end. |
+| **503** | Service Unavailable | We're temporarily offline for maintenance. Please try again later. |
+
+## Error Response Body
+
+When an error occurs (any 4xx or 5xx response), the response body will contain a JSON object with details about the error.
+
+### Standard Error Format
+
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "message": "The 'name' parameter is required.",
+    "param": "name"
+  }
+}
+```
+
+### Error Object Fields
+
+- **type**: A machine-readable string identifying the type of error.
+- **message**: A human-readable description of the error.
+- **param** (optional): The specific parameter that caused the error, if applicable.
+
+### Error Types
+
+| Type | Description |
+|------|-------------|
+| `api_error` | A generic error on our end. |
+| `authentication_error` | Invalid or missing API key. |
+| `invalid_request_error` | Invalid parameters in the request body, URL, or headers. |
+| `rate_limit_error` | The request was blocked due to rate limiting. |
+| `resource_not_found` | The requested resource does not exist. |

@@ -1,0 +1,63 @@
+# The Execution Object
+
+The **Execution object** represents a single run of a Flux.
+
+## Attributes
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `id` | string | Unique identifier for the object |
+| `object` | string | The type of object, always `execution` |
+| `flux_id` | string | The ID of the Flux that was executed |
+| `status` | string | The final status of the execution. One of `succeeded`, `failed`, `cancelled` |
+| `created_at` | timestamp | Time at which the execution started |
+| `finished_at` | timestamp | Time at which the execution finished |
+| `trigger_data` | object | The data received by the trigger that initiated this execution |
+| `step_logs` | array | An array of log objects, one for each step that was executed |
+| `livemode` | boolean | `true` if the object exists in live mode or `false` if the object exists in test mode |
+
+## The Step Log Object
+
+Each object in the `step_logs` array contains details about a single step's execution.
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `step_id` | string | The unique ID of the step within the Flux definition |
+| `status` | string | Status of this step's execution. One of `succeeded`, `failed` |
+| `input` | object | The data provided to the step as input |
+| `output` | object | The data produced by the step as output. May be `null` if the step failed |
+| `error` | object | An error object if the step failed. `null` otherwise |
+
+## Example Object
+
+```json
+{
+  "id": "exec_9z8y7x6w",
+  "object": "execution",
+  "flux_id": "flux_1a2b3c4d5e",
+  "status": "failed",
+  "created_at": "2023-10-27T14:05:10Z",
+  "finished_at": "2023-10-27T14:05:11Z",
+  "trigger_data": {
+    "body": { "email": "invalid-email" }
+  },
+  "step_logs": [
+    {
+      "step_id": "step_trigger_xyz",
+      "status": "succeeded",
+      "input": {},
+      "output": { "body": { "email": "invalid-email" } }
+    },
+    {
+      "step_id": "step_action_pqr",
+      "status": "failed",
+      "input": { "to": "invalid-email" },
+      "output": null,
+      "error": {
+        "message": "Invalid email address format."
+      }
+    }
+  ],
+  "livemode": true
+}
+```

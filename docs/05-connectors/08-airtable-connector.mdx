@@ -1,0 +1,74 @@
+# Airtable Connector
+
+The **Airtable connector** allows you to manage records in your Airtable bases.
+
+## Authentication
+
+Create a Connection to your Airtable account from the Flux dashboard using your Airtable API key.
+
+## Triggers
+
+### New Record
+
+Triggers when a new record is created in a specific table and view. This is a polling trigger.
+
+- **Connector**: `airtable`
+- **Event**: `new_record`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Airtable connection ID
+- **`base_id`** (string, required): The ID of your Airtable base
+- **`table_name`** (string, required): The name of the table to monitor
+- **`view_name`** (string, optional): The name of a specific view. If omitted, monitors the default grid view
+
+## Actions
+
+### Create Record
+
+Creates a new record in a table.
+
+- **Connector**: `airtable`
+- **Action**: `create_record`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Airtable connection ID
+- **`base_id`** (string, required): The ID of the base
+- **`table_name`** (string, required): The name of the table
+- **`fields`** (object, required): A key-value map of the fields to set for the new record. Keys should be the exact field names in Airtable
+
+#### Example Action Definition
+
+```json
+{
+  "id": "action_add_to_airtable",
+  "connector": "airtable",
+  "action": "create_record",
+  "config": {
+    "auth_id": "conn_airtable_xyz",
+    "base_id": "appXXXXXXXXXXXXXX",
+    "table_name": "Contacts",
+    "fields": {
+      "Name": "{{trigger.body.full_name}}",
+      "Email": "{{trigger.body.email}}",
+      "Status": "New"
+    }
+  }
+}
+```
+
+### Update Record
+
+Updates an existing record.
+
+- **Connector**: `airtable`
+- **Action**: `update_record`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Airtable connection ID
+- **`base_id`** (string, required): The ID of the base
+- **`table_name`** (string, required): The name of the table
+- **`record_id`** (string, required): The ID of the record to update
+- **`fields`** (object, required): A map of the fields to update

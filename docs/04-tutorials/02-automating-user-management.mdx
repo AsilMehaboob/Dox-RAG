@@ -1,0 +1,139 @@
+# Automating User Management
+
+This tutorial shows how to automate inviting and removing users from your Flux organization, a common task for larger teams.
+
+## Goal
+
+Create a script that synchronizes a list of users from a simple CSV file with the users in your Flux account.
+
+- If a user is in the CSV but not in Flux, they will be invited
+- If a user is in Flux but not in the CSV, they will be removed
+
+## Use Case
+
+Imagine your company maintains a master list of developers who need access to internal tools. You can run this script daily to ensure Flux access is always in sync with that master list.
+
+## Prerequisites
+
+- Node.js and NPM installed
+- The axios library (`npm install axios`)
+- A Flux API Key from an admin user with `users:read` and `users:write` scopes
+
+## Step 1: The "Source of Truth" CSV
+
+Create a file named `users.csv`. This file will be our master list.
+
+**users.csv:**
+
+```csv
+email,name,role
+alice@example.com,Alice Smith,member
+bob@example.com,Bob Johnson,member
+carol@example.com,Carol Williams,read_only
+```
+
+## Step 2: The Sync Script
+
+This script will:
+
+1. Read the users from `users.csv`
+2. Fetch the list of current users from the Flux API
+3. Compare the lists to find users to add and users to remove
+4. Call the Flux API to invite new users
+5. Call the Flux API to remove old users
+
+Save the following code as `sync_users.js`:
+
+```javascript
+const fs = require('fs');
+const axios = require('axios');
+
+// --- Configuration ---
+const FLUX_API_KEY = process.env.FLUX_API_KEY;
+const API_BASE_URL = 'https://api.flux.example.com/v1';
+const CSV_FILE_PATH = 'users.csv';
+
+if (!FLUX_API_KEY) {
+  console.error("Error: Please set the FLUX_API_KEY environment variable.");
+  process.exit(1);
+}
+
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: { 'Authorization': `Bearer ${FLUX_API_KEY}` }
+});
+
+// --- Helper Functions ---
+function parseCsv(filePath) {
+  const fileContent = fs.readFileSync(filePath, 'utf8');
+  const rows = fileContent.trim().split('\n').slice(1); // Skip header
+  return rows.map(row => {
+    const [email, name, role] = row.split(',');
+    return { email, name, role };
+  });
+}
+
+async function getAllFluxUsers() {
+  // Note: A real implementation should handle pagination
+  const response = await apiClient.get('/users?limit=100');
+  return response.data.data;
+}
+
+// --- Main Logic ---
+async function syncUsers() {
+  console.log('Starting user synchronization...');
+
+  const desiredUsers = parseCsv(CSV_FILE_PATH);
+  const currentFluxUsers = await getAllFluxUsers();
+
+  const desiredEmails = new Set(desiredUsers.map(u => u.email));
+  const currentEmails = new Set(currentFluxUsers.map(u => u.email));
+
+  // Find users to add
+  const usersToAdd = desiredUsers.filter(u => !currentEmails.has(u.email));
+
+  // Find users to remove
+  const usersToRemove = currentFluxUsers.filter(u => !desiredEmails.has(u.email));
+
+  // --- Perform API Actions ---
+  for (const user of usersToAdd) {
+    try {
+      console.log(`Inviting user: ${user.email} with role ${user.role}`);
+      await apiClient.post('/users/invite', { email: user.email, role: user.role });
+    } catch (error) {
+      console.error(`Failed to invite ${user.email}:`, error.response?.data);
+    }
+  }
+
+  for (const user of usersToRemove) {
+    try {
+      console.log(`Removing user: ${user.email}`);
+      await apiClient.delete(`/users/${user.id}`);
+    } catch (error) {
+      console.error(`Failed to remove ${user.email}:`, error.response?.data);
+    }
+  }
+
+  console.log('Synchronization complete!');
+  console.log(`- Invited ${usersToAdd.length} user(s).`);
+  console.log(`- Removed ${usersToRemove.length} user(s).`);
+}
+
+syncUsers();
+```
+
+## How to Run
+
+Set your API key as an environment variable:
+
+```bash
+export FLUX_API_KEY="sk_live_yourAdminKeyHere"
+```
+
+Run the script:
+
+```bash
+node sync_users.js
+```
+
+Each time you run the script, it will ensure that the users in your Flux organization perfectly match the list in `users.csv`, saving you the manual effort of adding and removing team members.

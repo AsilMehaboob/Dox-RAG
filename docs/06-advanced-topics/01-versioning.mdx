@@ -1,0 +1,39 @@
+# API Versioning
+
+To ensure that we can evolve the Flux API without breaking your existing integrations, we use a **versioning scheme**.
+
+## Current Version
+
+The current stable version of the API is **v1**.
+
+The version is specified in the URL path:
+
+```
+https://api.flux.example.com/v1/
+```
+
+## How Versioning Works
+
+When we introduce a **breaking change** to the API, we will release a new version. A breaking change is defined as a change that could potentially disrupt an existing integration. Examples include:
+
+- **Removing an endpoint**
+- **Removing a field** from an API response
+- **Changing the data type** of a field
+- **Adding a new required parameter** to an existing endpoint
+
+**Non-breaking changes**, such as adding a new endpoint or adding a new optional field to a response, may be made to the current API version without a version bump.
+
+## Upgrading to a New Version
+
+When a new API version (e.g., v2) is released, we will provide detailed documentation on the changes and a migration guide.
+
+You will need to update your code to:
+
+1. **Point to the new versioned base URL** (e.g., `https://api.flux.example.com/v2/`)
+2. **Adapt to any changes** in the request or response structures
+
+## Sunsetting Old Versions
+
+We are committed to supporting older API versions for a reasonable period of time to give you ample opportunity to upgrade. We will announce a deprecation schedule well in advance before an old version is retired. We will contact account owners via email and provide notices in the documentation.
+
+We recommend subscribing to our **developer newsletter** to stay informed about API changes and new versions.

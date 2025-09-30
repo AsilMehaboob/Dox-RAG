@@ -1,0 +1,44 @@
+# Quickstart Guide
+
+This guide will walk you through the essential steps to make your first API call to the Flux API. We'll cover generating an API key and making a simple request to verify your setup.
+
+## Prerequisites
+
+- A Flux account. If you don't have one, sign up at [https://app.flux.example.com/signup](https://app.flux.example.com/signup).
+
+## Step 1: Generate Your API Key
+
+1. Log in to your Flux account.
+2. Navigate to **Settings > Developer**.
+3. Click on the "Generate New API Key" button.
+4. Give your key a descriptive name (e.g., "My First App").
+5. Copy the generated API key. Store this key securely, as it will not be shown again.
+
+## Step 2: Make Your First API Call
+
+We'll use curl to make a simple request to the `/v1/ping` endpoint to test your authentication. This endpoint is used to verify that the API is up and your credentials are correct.
+
+Open your terminal and run the following command. Replace `YOUR_API_KEY` with the key you generated in the previous step.
+
+```bash
+curl -X GET "https://api.flux.example.com/v1/ping" \
+     -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+## Step 3: Verify the Response
+
+If your request is successful, you will receive a 200 OK response with the following JSON body:
+
+```json
+{
+  "message": "pong"
+}
+```
+
+🎉 **Congratulations!** You've successfully made your first request to the Flux API.
+
+## Next Steps
+
+- Explore the [Authentication guide](./02-authentication.mdx) for a deeper understanding of how we handle security.
+- Check out the API Reference to see what you can build.
+- Try one of our Tutorials to create your first workflow via the API.

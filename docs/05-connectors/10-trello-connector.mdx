@@ -1,0 +1,70 @@
+# Trello Connector
+
+The **Trello connector** helps you manage your projects by creating and updating cards and boards.
+
+## Authentication
+
+Create a Connection to your Trello account from the Flux dashboard.
+
+## Triggers
+
+### New Card
+
+Triggers when a new card is created on a specific board. This is a polling trigger.
+
+- **Connector**: `trello`
+- **Event**: `new_card`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Trello connection ID
+- **`board_id`** (string, required): The ID of the board to monitor
+- **`list_id`** (string, optional): If specified, only triggers for cards created in this list
+
+## Actions
+
+### Create Card
+
+Creates a new card in a specified list on a board.
+
+- **Connector**: `trello`
+- **Action**: `create_card`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Trello connection ID
+- **`list_id`** (string, required): The ID of the list where the card should be created
+- **`name`** (string, required): The title of the card
+- **`description`** (string, optional): The card's description
+- **`member_ids`** (array of strings, optional): IDs of members to assign to the card
+
+#### Example Action Definition
+
+This action creates a Trello card when a new bug is reported via webhook.
+
+```json
+{
+  "id": "action_create_trello_card",
+  "connector": "trello",
+  "action": "create_card",
+  "config": {
+    "auth_id": "conn_trello_abc",
+    "list_id": "5f9b8f7d...",
+    "name": "Bug Report: {{trigger.body.title}}",
+    "description": "User {{trigger.body.user_email}} reported a bug.\n\nDetails:\n{{trigger.body.description}}"
+  }
+}
+```
+
+### Move Card
+
+Moves a card to a different list.
+
+- **Connector**: `trello`
+- **Action**: `move_card`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Trello connection ID
+- **`card_id`** (string, required): The ID of the card to move
+- **`new_list_id`** (string, required): The ID of the destination list

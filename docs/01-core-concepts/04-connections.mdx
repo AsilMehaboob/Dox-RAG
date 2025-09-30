@@ -1,0 +1,58 @@
+# Connections
+
+A **Connection** represents the authenticated link between your Flux account and a third-party application or service (like Google, Slack, or Salesforce).
+
+## How Connections Work
+
+When you want to use a connector (e.g., the Gmail connector) in a trigger or action, you first need to authorize Flux to access your account for that service. This authorization process creates a Connection object.
+
+This process typically involves an OAuth 2.0 flow, where you are redirected to the third-party service to log in and approve access. Once you approve, Flux securely stores the necessary credentials (like access tokens and refresh tokens) and associates them with a Connection object.
+
+You can create and manage these connections through the Flux UI under "Connected Accounts".
+
+## Using Connections in the API
+
+When you configure a trigger or an action step via the API, you don't provide raw credentials directly in the request. Instead, you reference the id of a pre-existing Connection.
+
+This approach is more secure because it means your API scripts and keys do not need to handle or store sensitive credentials for other services.
+
+## The Connection Object
+
+While you will primarily manage connections through the UI, you can list them via the API to get their IDs for use in creating Fluxes.
+
+### Attributes
+
+- **`id`** (string): Unique identifier for the connection
+- **`connector_name`** (string): The name of the connector (e.g., google_sheets, slack)
+- **`display_name`** (string): A user-friendly name for the connection (e.g., "My Work Slack Account")
+- **`created_at`** (timestamp): The time the connection was established
+- **`status`** (string): The current status of the connection (e.g., active, revoked)
+
+### Example Connection Object
+
+```json
+{
+  "id": "conn_slack_67890",
+  "connector_name": "slack",
+  "display_name": "Project Alpha Channel",
+  "created_at": "2023-10-26T09:00:00Z",
+  "status": "active"
+}
+```
+
+## Referencing a Connection in a Flux
+
+Here's how you would use the id from the connection object above in an action step:
+
+```json
+{
+  "id": "step_action_def",
+  "connector": "slack",
+  "action": "send_message",
+  "config": {
+    "channel": "#leads",
+    "text": "New lead!",
+    "auth_id": "conn_slack_67890" // <-- Reference to the connection
+  }
+}
+```

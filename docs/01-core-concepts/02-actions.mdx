@@ -1,0 +1,46 @@
+# Actions
+
+**Actions** are the tasks that a Flux performs after it has been triggered. A Flux can have one or many actions, which are executed in a sequence.
+
+## How Actions Work
+
+Each action step performs a specific operation in an external app or service, such as sending an email, adding a row to a spreadsheet, or creating a task in a project management tool.
+
+Actions can use data from the trigger or from previous action steps. This allows you to create dynamic and powerful workflows. For example, you can take the subject of a new email (from the trigger) and use it as the title for a new Trello card (in an action).
+
+## The Step Object
+
+Actions are represented as step objects within the steps array of a Flux object.
+
+### Attributes
+
+- **`id`** (string): A unique identifier for the action step within the Flux
+- **`connector`** (string): The name of the service or app that the action connects to (e.g., slack, google_sheets, salesforce)
+- **`action`** (string): The specific operation to perform (e.g., send_message, create_row, create_contact)
+- **`config`** (object): Configuration details for the action. This is where you map data and set parameters for the operation
+
+## Data Mapping (Interpolation)
+
+You can pass data between steps using a special syntax: `{{ step_id.output_field }}`.
+
+- `{{ trigger.body.email }}` would pull the email field from the body of the data received by the trigger
+- `{{ step_1.results.user_id }}` would pull the user_id from the output of the action step with the ID step_1
+
+### Example: A Slack "Send Message" Action
+
+This action sends a message to a Slack channel. It uses data from the trigger step to customize the message.
+
+```json
+{
+  "id": "step_action_def",
+  "connector": "slack",
+  "action": "send_message",
+  "config": {
+    "channel": "#leads",
+    "text": "New lead just signed up! Email: {{ trigger.body.email }}",
+    "auth_id": "conn_slack_67890"
+  }
+}
+```
+
+This step object would be an element in the steps array of a Flux object. The actions in the array are executed sequentially.

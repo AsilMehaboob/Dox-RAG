@@ -1,0 +1,69 @@
+# Workflows (Fluxes)
+
+The central concept in Flux is the **Workflow**, which we call a "Flux". A Flux is an automated sequence of actions that connects your apps and services.
+
+## What is a Flux?
+
+A Flux consists of two main parts:
+
+- **A Trigger**: This is the event that starts the Flux
+- **One or more Actions**: These are the tasks that the Flux performs after it's triggered
+
+### Example
+
+**Trigger**: When a new row is added to a Google Sheet
+
+**Action 1**: Get the data from that row
+
+**Action 2**: Send an email using Gmail with the data from the row
+
+**Action 3**: Post a message to a Slack channel confirming the email was sent
+
+This entire sequence is a single Flux.
+
+## The Flux Object
+
+When you interact with Fluxes via the API, you'll work with the Flux object.
+
+### Attributes
+
+- **`id`** (string): Unique identifier for the Flux
+- **`name`** (string): The human-readable name of the Flux
+- **`created_at`** (timestamp): The time the Flux was created
+- **`updated_at`** (timestamp): The time the Flux was last updated
+- **`enabled`** (boolean): A flag indicating whether the Flux is active. If false, the trigger will not start the workflow
+- **`trigger`** (object): The configuration for the trigger step
+- **`steps`** (array of objects): An ordered list of action steps that make up the workflow
+
+### Example Flux Object
+
+```json
+{
+  "id": "flux_1a2b3c4d5e",
+  "name": "New Customer Onboarding",
+  "created_at": "2023-10-27T10:00:00Z",
+  "updated_at": "2023-10-27T11:30:00Z",
+  "enabled": true,
+  "trigger": {
+    "id": "step_trigger_xyz",
+    "connector": "webhook",
+    "config": {
+      "url": "https://hooks.flux.example.com/catch/usr_abc/hook_123"
+    }
+  },
+  "steps": [
+    {
+      "id": "step_action_pqr",
+      "connector": "sendgrid",
+      "action": "send_email",
+      "config": {
+        "to": "{{ trigger.body.email }}",
+        "subject": "Welcome!",
+        "body": "Thanks for signing up."
+      }
+    }
+  ]
+}
+```
+
+Understanding the structure of the Flux object is key to creating and managing your workflows through the API.

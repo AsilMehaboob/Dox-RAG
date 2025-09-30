@@ -1,0 +1,42 @@
+# Custom Connectors
+
+While Flux offers a wide range of pre-built connectors, you may have internal services or use niche APIs that we don't support out-of-the-box. For these cases, our **Enterprise Plan** includes the ability to build and deploy your own **Custom Connectors**.
+
+## What is a Custom Connector?
+
+A **Custom Connector** is a package you build that defines a set of triggers and actions for a specific API. You define the authentication methods, the input fields for each action, and the code that makes the API calls.
+
+Once deployed to your Flux account, your custom connector appears in the UI and is usable in the API just like any of our official connectors.
+
+## The Connector SDK
+
+We provide a **Connector SDK** (available for Node.js) that simplifies the development process. The SDK provides a framework for:
+
+### Defining Authentication
+
+Specify the required credentials (e.g., API Key, OAuth 2.0). Flux will handle the secure storage of credentials and the token refresh lifecycle.
+
+### Defining Triggers and Actions
+
+Define the input fields, their types (string, number, dropdown), and whether they are required. The Flux UI will automatically generate a form based on your definition.
+
+### Implementing Logic
+
+Write the code that performs the actual logic for your triggers and actions, such as making HTTP requests to the third-party API.
+
+### Packaging and Deployment
+
+The SDK includes a command-line interface (CLI) to package your connector and deploy it to your Flux organization.
+
+## Development Workflow
+
+1. **Initialize**: Use the Connector SDK CLI to create a new boilerplate project
+2. **Define**: Configure the `connector.json` manifest file with details about your connector (name, description, authentication type)
+3. **Implement**: Write the JavaScript/TypeScript code for your triggers and actions. Define their input schemas and implement the execution logic
+4. **Test**: The SDK provides a local runner that allows you to test your connector's actions without deploying them to Flux
+5. **Package**: Use the CLI to bundle your connector into a deployable package
+6. **Deploy**: Upload the package to your Flux account. It will then be available for use in your workflows
+
+## Getting Started
+
+Building custom connectors is an advanced feature. If you are on an **Enterprise Plan** and interested in building your own connectors, please contact your account manager or our support team to get access to the Connector SDK and its documentation.

@@ -1,0 +1,75 @@
+# Error Handling in Workflows
+
+Even the best-designed workflows can encounter errors. A third-party API might be down, or incoming data might be in an unexpected format. Flux provides tools to handle these situations gracefully.
+
+> **Note**: This guide is conceptual. For API details, see the [Flux Object Reference](../02-api-references/01-the-flux-object.mdx).
+
+## How Errors Occur
+
+When an action step in your Flux fails, the entire execution stops by default and is marked with a **failed** status. Common causes of failure include:
+
+- **Invalid Data**: A required field is missing from the input data
+- **API Errors**: The service you're connecting to returns an error (e.g., a 500 status code)
+- **Authentication Issues**: The connection to the service has expired or been revoked
+- **Timeouts**: The service took too long to respond
+
+## Automatic Retries
+
+For intermittent issues, like a temporary network problem or a brief API outage, Flux can automatically retry a failing step.
+
+When defining a step in your Flux, you can include a retry policy:
+
+```json
+{
+  "id": "action_update_crm",
+  "connector": "salesforce",
+  // ... other config ...
+  "retry": {
+    "strategy": "exponential",
+    "max_attempts": 3,
+    "delay": "10s"
+  }
+}
+```
+
+### Retry Configuration
+
+- **`strategy`**: Can be `fixed` or `exponential`. Exponential backoff increases the delay between each retry
+- **`max_attempts`**: The total number of times to try the step
+- **`delay`**: The initial delay before the first retry (e.g., `"10s"`, `"1m"`)
+
+If all retry attempts fail, the Flux execution will then be marked as failed.
+
+## Error Handling Steps (On-Error)
+
+For more complex error handling, you can define a special `on_error` block within an action step. This block specifies a separate sequence of steps to run only if the primary step fails.
+
+This allows you to build resilient workflows. For example, if creating a customer in your primary CRM fails, you can use an `on_error` block to:
+
+- Send a notification to a Slack channel
+- Add the customer data to a Google Sheet for manual review
+- Send an email to the support team
+
+### Example on_error structure:
+
+```json
+{
+  "id": "action_create_customer",
+  "connector": "stripe",
+  "action": "create_customer",
+  // ... config ...
+  "on_error": [
+    {
+      "id": "error_notify_slack",
+      "connector": "slack",
+      "action": "send_message",
+      "config": {
+        "channel": "#alerts",
+        "text": "Failed to create Stripe customer for {{trigger.body.email}}. Error: {{action_create_customer.error.message}}"
+      }
+    }
+  ]
+}
+```
+
+> **Note**: You can access the error details from the failed step using `{{step_id.error.message}}`.

@@ -1,0 +1,57 @@
+# Connector Overview
+
+**Connectors** are the building blocks of Flux. They are pre-built integrations that allow Flux to connect to hundreds of different applications and services.
+
+## What is a Connector?
+
+A connector provides a set of pre-defined **Triggers** and **Actions** for a specific service.
+
+For example, the Gmail Connector includes:
+
+### Triggers
+
+- **New Email**: Starts a Flux when a new email arrives
+- **New Labeled Email**: Starts a Flux when a specific label is applied to an email
+
+### Actions
+
+- **Send Email**: Composes and sends an email
+- **Create Draft**: Saves a draft email
+- **Apply Label**: Adds a label to an existing email
+
+## Using Connectors in the API
+
+When defining a Flux via the API, you specify which connector and which trigger/action you want to use in your step definitions.
+
+```json
+"steps": [
+  {
+    "id": "action_send_email",
+    "connector": "gmail",      // The connector name
+    "action": "send_email",  // The action name
+    "config": {
+      // ... configuration specific to this action
+    }
+  }
+]
+```
+
+## Authentication
+
+Most connectors require you to authenticate your account for that service. This is handled by creating a **Connection** in the Flux dashboard. In your API calls, you simply reference the ID of the connection (`conn_...`) in the config block of the step.
+
+## List of Available Connectors
+
+Below is a list of some of our most popular connectors. For a complete and up-to-date list, please refer to the connectors directory in the Flux application.
+
+- **Generic Webhook**
+- **Slack**
+- **Google Sheets**
+- **Gmail**
+- **Salesforce**
+- **Stripe**
+- **GitHub**
+- **Trello**
+- **Airtable**
+- **Twilio**
+- ... and many more

@@ -1,0 +1,83 @@
+# Data Mapping and Variables
+
+One of the most powerful features of Flux is the ability to pass data between the steps of your workflow. This guide explains how **data mapping** works.
+
+## The Variable Syntax
+
+Flux uses a special syntax with double curly braces `{{ }}` to identify variables that should be replaced with data from previous steps. We call this **"interpolation"**.
+
+The general format is: `{{step_id.path.to.value}}`
+
+- **`step_id`**: The unique ID you assigned to the trigger or a previous action step in your Flux definition
+- **`path.to.value`**: A dot-notation path to the specific piece of data you want from that step's output
+
+## Where does the data come from?
+
+The data available for mapping comes from the output of the trigger and any preceding action steps.
+
+### Trigger Data
+
+The data that starts a workflow is always available under the trigger's id.
+
+Let's say you have a webhook trigger with the id `trigger_webhook`. If you send the following JSON to the webhook URL:
+
+```json
+{
+  "customer": {
+    "name": "Jane Doe",
+    "email": "jane@example.com"
+  },
+  "order_id": "ord_123"
+}
+```
+
+You can access this data in subsequent steps like this:
+
+- `{{trigger_webhook.body.customer.name}}` would resolve to `"Jane Doe"`
+- `{{trigger_webhook.body.order_id}}` would resolve to `"ord_123"`
+
+The `body` key is used because the JSON was sent in the request body. If data was in headers, you would use `{{trigger_webhook.headers.header_name}}`.
+
+### Action Data
+
+Actions also produce output that can be used. Imagine you have an action with the id `action_lookup_user` that finds a user in your database and returns this data:
+
+```json
+{
+  "output": {
+    "user_id": "usr_abc",
+    "account_level": "premium"
+  }
+}
+```
+
+In a later step, you could use:
+
+- `{{action_lookup_user.user_id}}` to get `"usr_abc"`
+
+## Example: Putting it together
+
+Consider a Flux:
+
+- **Trigger** (`trigger_signup`): A webhook receives new user signups
+- **Action 1** (`action_create_contact`): Creates a contact in a CRM
+- **Action 2** (`action_send_welcome`): Sends a welcome email
+
+Here's how the config for Action 2 might look:
+
+```json
+{
+  "id": "action_send_welcome",
+  "connector": "sendgrid",
+  "action": "send_email",
+  "config": {
+    "to": "{{trigger_signup.body.email}}",
+    "subject": "Welcome, {{trigger_signup.body.name}}!",
+    "template_data": {
+      "crm_contact_id": "{{action_create_contact.contact_id}}"
+    }
+  }
+}
+```
+
+This demonstrates pulling data from both the trigger and the first action to populate the fields of the second action.

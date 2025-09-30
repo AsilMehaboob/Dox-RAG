@@ -1,0 +1,61 @@
+# Authentication
+
+All requests to the Flux API must be authenticated. We use API Keys to grant access to the API.
+
+## API Keys
+
+API Keys are the primary way to authenticate with the Flux API. You can create and manage your API keys from the developer settings in your Flux dashboard.
+
+### Key Characteristics
+
+- **Secret**: Your API keys carry many privileges, so be sure to keep them secure! Do not share your secret API keys in publicly accessible areas such as GitHub, client-side code, and so forth.
+
+- **Scoped**: When you create a key, you can define its scope, limiting its access to specific resources and actions.
+
+- **Multiple Keys**: You can generate multiple API keys for different applications or environments.
+
+## Using API Keys
+
+To authenticate a request, you must provide your API key in the Authorization header of your request, using the Bearer authentication scheme.
+
+**Example Request Header:**
+
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+## Making an Authenticated Request
+
+Here is an example of an authenticated request using curl to fetch a list of your workflows.
+
+```bash
+curl -X GET "https://api.flux.example.com/v1/fluxes" \
+     -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+If the API key is missing or invalid, the API will return a 401 Unauthorized error.
+
+```json
+{
+  "error": {
+    "type": "authentication_error",
+    "message": "Invalid API Key provided."
+  }
+}
+```
+
+## Scopes and Permissions
+
+To ensure the security of your account, you can create API keys with specific permissions, or "scopes". For example, you can create a key that can only read workflows, but not create or delete them.
+
+When creating an API key, you can select from the following scopes:
+
+| Scope | Description |
+|-------|-------------|
+| `fluxes:read` | View workflows |
+| `fluxes:write` | Create, update, and delete workflows |
+| `executions:read` | View workflow execution history and logs |
+| `users:read` | View users in your organization |
+| `users:write` | Invite, update, and remove users |
+
+> **Best Practice**: It is best practice to use keys with only the permissions they need.

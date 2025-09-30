@@ -1,0 +1,66 @@
+# Understanding Rate Limits
+
+To ensure the stability and fair use of the Flux API for all our users, we enforce rate limits on API requests.
+
+## Rate Limit Tiers
+
+Your rate limit is determined by your subscription plan.
+
+| Plan | Rate Limit |
+|------|------------|
+| **Free Plan** | 60 requests per minute |
+| **Pro Plan** | 1,200 requests per minute (20 requests per second) |
+| **Enterprise Plan** | Custom rate limits. Contact sales for more information |
+
+These limits are applied on a per-API key basis. The limits apply to all API endpoints.
+
+## Rate Limit Headers
+
+When you make a request, the API response will include the following headers to help you track your current rate limit status:
+
+- **X-RateLimit-Limit**: The total number of requests allowed in the current time window.
+- **X-RateLimit-Remaining**: The number of requests remaining in the current time window.
+- **X-RateLimit-Reset**: The time at which the current rate limit window resets, in UTC epoch seconds.
+
+**Example Response Headers:**
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-RateLimit-Limit: 1200
+X-RateLimit-Remaining: 1199
+X-RateLimit-Reset: 1678886400
+```
+
+## Handling Rate Limit Errors
+
+If you exceed the rate limit, the API will return an HTTP 429 Too Many Requests error response.
+
+```json
+{
+  "error": {
+    "type": "rate_limit_error",
+    "message": "You have exceeded the rate limit. Please try again later."
+  }
+}
+```
+
+To handle this, your application should be designed to gracefully catch this error. We recommend implementing an exponential backoff strategy for retrying requests. This involves waiting for a progressively longer time between retries.
+
+### Example Retry Logic (Pseudocode)
+
+```javascript
+retries = 0
+max_retries = 5
+base_wait_time = 1 // second
+
+while retries < max_retries:
+  response = make_api_request()
+  if response.status_code == 429:
+    wait_time = base_wait_time * (2 ** retries)
+    sleep(wait_time)
+    retries += 1
+  else:
+    // Process successful response
+    break
+```

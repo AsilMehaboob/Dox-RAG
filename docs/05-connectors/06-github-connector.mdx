@@ -1,0 +1,80 @@
+# GitHub Connector
+
+The **GitHub connector** helps you automate your development workflows, manage issues, and react to repository events.
+
+## Authentication
+
+Create a Connection to your GitHub account from the Flux dashboard.
+
+## Triggers
+
+### New Issue
+
+Triggers when a new issue is created in a repository.
+
+- **Connector**: `github`
+- **Event**: `new_issue`
+
+#### Config
+
+- **`auth_id`** (string, required): Your GitHub connection ID
+- **`repo`** (string, required): The full name of the repository (e.g., owner/repo_name)
+
+### New Pull Request
+
+Triggers when a new pull request is opened.
+
+- **Connector**: `github`
+- **Event**: `new_pull_request`
+
+#### Config
+
+- **`auth_id`** (string, required): Your GitHub connection ID
+- **`repo`** (string, required): The full name of the repository
+
+### New Commit to Branch
+
+Triggers when a new commit is pushed to a specific branch.
+
+- **Connector**: `github`
+- **Event**: `new_commit`
+
+#### Config
+
+- **`auth_id`** (string, required): Your GitHub connection ID
+- **`repo`** (string, required): The full name of the repository
+- **`branch`** (string, required): The name of the branch to monitor
+
+## Actions
+
+### Create Issue
+
+Opens a new issue in a repository.
+
+- **Connector**: `github`
+- **Action**: `create_issue`
+
+#### Config
+
+- **`auth_id`** (string, required): Your GitHub connection ID
+- **`repo`** (string, required): The full name of the repository
+- **`title`** (string, required): The title of the issue
+- **`body`** (string, optional): The contents of the issue
+- **`labels`** (array of strings, optional): Labels to add to the issue
+
+#### Example Action Definition
+
+```json
+{
+  "id": "action_create_bug_report",
+  "connector": "github",
+  "action": "create_issue",
+  "config": {
+    "auth_id": "conn_github_abc",
+    "repo": "my-org/my-project",
+    "title": "New Bug Report from User: {{trigger.body.user_id}}",
+    "body": "Details: {{trigger.body.details}}",
+    "labels": ["bug", "user-reported"]
+  }
+}
+```

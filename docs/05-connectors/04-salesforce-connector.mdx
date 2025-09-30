@@ -1,0 +1,87 @@
+# Salesforce Connector
+
+The **Salesforce connector** allows you to automate your sales and CRM processes.
+
+## Authentication
+
+Create a Connection to your Salesforce account (either production or sandbox) from the Flux dashboard.
+
+## Triggers
+
+### New Record
+
+Triggers when a new record of a specific object type is created (e.g., a new Lead, a new Opportunity). This is a polling trigger.
+
+- **Connector**: `salesforce`
+- **Event**: `new_record`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Salesforce connection ID
+- **`sobject`** (string, required): The API name of the Salesforce object to monitor (e.g., Lead, Account, Opportunity)
+
+## Actions
+
+### Create Record
+
+Creates a new record for a specified Salesforce object.
+
+- **Connector**: `salesforce`
+- **Action**: `create_record`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Salesforce connection ID
+- **`sobject`** (string, required): The API name of the object to create
+- **`fields`** (object, required): A key-value map of the fields to set on the new record. Field names should be the API names
+
+#### Example Action Definition
+
+This action creates a new Lead record.
+
+```json
+{
+  "id": "action_create_lead",
+  "connector": "salesforce",
+  "action": "create_record",
+  "config": {
+    "auth_id": "conn_sf_xyz",
+    "sobject": "Lead",
+    "fields": {
+      "LastName": "{{trigger.body.last_name}}",
+      "FirstName": "{{trigger.body.first_name}}",
+      "Company": "{{trigger.body.company}}",
+      "Email": "{{trigger.body.email}}",
+      "Status": "Open - Not Contacted"
+    }
+  }
+}
+```
+
+### Update Record
+
+Updates an existing record.
+
+- **Connector**: `salesforce`
+- **Action**: `update_record`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Salesforce connection ID
+- **`sobject`** (string, required): The API name of the object
+- **`record_id`** (string, required): The ID of the record to update
+- **`fields`** (object, required): A map of the fields to update
+
+### Find Record
+
+Finds a record based on a query.
+
+- **Connector**: `salesforce`
+- **Action**: `find_record`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Salesforce connection ID
+- **`sobject`** (string, required): The API name of the object to search
+- **`query_field`** (string, required): The field to query by (e.g., Email)
+- **`query_value`** (string, required): The value to search for

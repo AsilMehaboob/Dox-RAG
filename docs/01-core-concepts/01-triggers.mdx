@@ -1,0 +1,67 @@
+# Triggers
+
+A **Trigger** is the event that initiates a Flux workflow. Every Flux must have exactly one trigger.
+
+## How Triggers Work
+
+A trigger continuously monitors an external app or service for a specific event. When that event occurs, the trigger fires and starts the execution of the Flux, passing along any data associated with the event.
+
+## Types of Triggers
+
+### Polling Triggers
+These triggers check for new data at regular intervals (e.g., every 5 minutes). 
+
+**Example**: "Check for new tweets from a specific user every 15 minutes."
+
+### Webhook Triggers (Instant)
+These triggers provide a unique URL. An external service can send data to this URL to start the Flux instantly. This is more efficient than polling.
+
+**Example**: A CRM sends a webhook notification the moment a new contact is created.
+
+## The Trigger Object
+
+The trigger is a key part of the Flux object. It defines the starting point of your workflow.
+
+### Attributes
+
+- **`id`** (string): A unique identifier for the trigger step within the Flux
+- **`connector`** (string): The name of the service or app that the trigger connects to (e.g., github, stripe, webhook)
+- **`event`** (string): The specific event the trigger is listening for (e.g., new_commit, charge_succeeded). This is not applicable for generic webhooks
+- **`config`** (object): Configuration details specific to the trigger, such as authentication credentials, resource IDs to monitor, or the unique URL for a webhook
+
+### Example: A GitHub "New Issue" Trigger
+
+This trigger starts a Flux whenever a new issue is created in a specific repository.
+
+```json
+{
+  "trigger": {
+    "id": "step_trigger_abc",
+    "connector": "github",
+    "event": "new_issue",
+    "config": {
+      "repo": "flux-api/docs-project",
+      "auth_id": "conn_github_12345"
+    }
+  }
+}
+```
+
+### Example: A Webhook Trigger
+
+This trigger provides a URL and will start the Flux whenever it receives an HTTP POST request.
+
+```json
+{
+  "trigger": {
+    "id": "step_trigger_xyz",
+    "connector": "webhook",
+    "config": {
+      "url": "https://hooks.flux.example.com/catch/usr_abc/hook_123",
+      "method": "POST"
+    }
+  }
+}
+```
+
+The data sent to the webhook will be available to all subsequent action steps in the Flux.

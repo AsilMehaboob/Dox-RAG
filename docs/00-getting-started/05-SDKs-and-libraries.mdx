@@ -1,0 +1,63 @@
+# SDKs and Libraries
+
+To make it even easier to integrate with the Flux API, we provide official SDKs for popular programming languages. We also encourage the community to build and share their own libraries.
+
+## Official SDKs
+
+Our official SDKs are maintained by the Flux team and provide a convenient way to interact with the API from your application.
+
+### Node.js: flux-api-node
+
+- [GitHub Repository](https://github.com/flux-api/flux-api-node)
+- [NPM Package](https://www.npmjs.com/package/flux-api-node)
+
+### Python: flux-api-python
+
+- [GitHub Repository](https://github.com/flux-api/flux-api-python)
+- [PyPI Package](https://pypi.org/project/flux-api-python/)
+
+### Ruby: flux-api-ruby
+
+- [GitHub Repository](https://github.com/flux-api/flux-api-ruby)
+- [RubyGems Package](https://rubygems.org/gems/flux-api-ruby)
+
+## Example: Using the Node.js SDK
+
+Here's a quick example of how to list your Fluxes using our official Node.js library.
+
+### Installation
+
+```bash
+npm install flux-api-node
+```
+
+### Usage
+
+```javascript
+const Flux = require('flux-api-node');
+const flux = new Flux('YOUR_API_KEY');
+
+async function listFluxes() {
+  try {
+    const fluxes = await flux.fluxes.list();
+    console.log(fluxes);
+  } catch (error) {
+    console.error('Error fetching fluxes:', error);
+  }
+}
+
+listFluxes();
+```
+
+## Community Libraries
+
+Here are some libraries built by our amazing community. Please note that these are not officially maintained by Flux.
+
+| Language | Library | Author |
+|----------|---------|--------|
+| **Go** | [go-flux](https://github.com/community-author/go-flux) | community-author |
+| **PHP** | [php-flux-api](https://github.com/another-dev/php-flux-api) | another-dev |
+
+## Using a new library?
+
+If you've built a library for the Flux API, we'd love to hear about it! Please let us know so we can feature it here.

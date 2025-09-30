@@ -1,0 +1,22 @@
+# API Reference: Connections
+
+The **Connections API** allows you to list the connections you have configured in your Flux account. Note that for security reasons, you can only list connections via the API. Creation and deletion must be done through the Flux dashboard.
+
+## List all Connections
+
+Returns a list of your connections.
+
+```http
+GET /v1/connections
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | integer | No | A limit on the number of objects to be returned. Range is 1-100. Defaults to 10 |
+| `cursor` | string | No | A cursor for use in pagination |
+
+### Returns
+
+A dictionary with a `data` property containing an array of [Connection objects](./05-the-connection-object.mdx), and a pagination object.

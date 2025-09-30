@@ -1,0 +1,66 @@
+# API Reference: Executions
+
+The **Executions API** allows you to retrieve information about your workflow runs.
+
+## Retrieve an Execution
+
+Retrieves the details of a specific execution.
+
+```http
+GET /v1/executions/{execution_id}
+```
+
+### Returns
+
+Returns an [Execution object](./03-the-execution-object.mdx) if a valid ID was provided. Returns a 404 error otherwise.
+
+## List all Executions
+
+Returns a list of your executions. The executions are returned sorted by creation date, with the most recent executions appearing first.
+
+```http
+GET /v1/executions
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | integer | No | A limit on the number of objects to be returned. Range is 1-100. Defaults to 10 |
+| `cursor` | string | No | A cursor for use in pagination |
+| `flux_id` | string | No | Filter executions to a specific Flux |
+| `status` | string | No | Filter executions by status. Can be `succeeded`, `failed`, or `running` |
+
+### Returns
+
+A dictionary with a `data` property containing an array of [Execution objects](./03-the-execution-object.mdx), and a pagination object.
+
+## Trigger a Flux
+
+Manually triggers a Flux to run. This is only possible for Fluxes that use a manual or webhook trigger.
+
+```http
+POST /v1/fluxes/{flux_id}/trigger
+```
+
+### Parameters
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payload` | object | No | A JSON object to be sent as the trigger data. This simulates the data that would be received by a webhook |
+
+### Returns
+
+Returns a new [Execution object](./03-the-execution-object.mdx) that has just been created. The execution will have a status of `started`.
+
+## Cancel an Execution
+
+Cancels a currently running execution.
+
+```http
+POST /v1/executions/{execution_id}/cancel
+```
+
+### Returns
+
+Returns the updated [Execution object](./03-the-execution-object.mdx) with a status of `cancelled`.

@@ -1,0 +1,29 @@
+# The Connection Object
+
+The **Connection object** represents an authenticated connection to a third-party service.
+
+## Attributes
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `id` | string | Unique identifier for the object |
+| `object` | string | The type of object, always `connection` |
+| `connector_name` | string | The machine-readable name of the connector (e.g., `google_sheets`) |
+| `display_name` | string | The user-provided name for the connection |
+| `status` | string | The status of the connection's authentication. One of `active`, `revoked`, `error` |
+| `created_at` | timestamp | Time at which the object was created |
+| `livemode` | boolean | `true` if the object exists in live mode or `false` if the object exists in test mode |
+
+## Example Object
+
+```json
+{
+  "id": "conn_slack_67890",
+  "object": "connection",
+  "connector_name": "slack",
+  "display_name": "My Work Slack",
+  "status": "active",
+  "created_at": "2023-10-26T09:00:00Z",
+  "livemode": true
+}
+```

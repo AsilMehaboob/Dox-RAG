@@ -1,0 +1,72 @@
+# Stripe Connector
+
+The **Stripe connector** allows you to create workflows based on events in your Stripe account, such as payments, subscriptions, and customers.
+
+## Authentication
+
+Create a Connection to your Stripe account from the Flux dashboard. You can connect in either test or live mode.
+
+## Triggers
+
+Stripe triggers are based on Stripe's webhook events. You can select any event that Stripe supports.
+
+### New Event (Generic)
+
+This is a webhook-based trigger that fires for a selected event in Stripe.
+
+- **Connector**: `stripe`
+- **Event**: (string, required) The name of the Stripe event to listen for
+
+**Examples**: `charge.succeeded`, `customer.subscription.created`, `checkout.session.completed`
+
+For a full list, see the Stripe documentation.
+
+#### Config
+
+- **`auth_id`** (string, required): Your Stripe connection ID
+
+#### Example Trigger Definition
+
+This trigger will start a Flux whenever a payment succeeds.
+
+```json
+"trigger": {
+  "id": "trigger_stripe_payment",
+  "connector": "stripe",
+  "event": "charge.succeeded",
+  "config": {
+    "auth_id": "conn_stripe_123"
+  }
+}
+```
+
+## Actions
+
+### Create Customer
+
+Creates a new customer in your Stripe account.
+
+- **Connector**: `stripe`
+- **Action**: `create_customer`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Stripe connection ID
+- **`email`** (string, optional): The customer's email address
+- **`name`** (string, optional): The customer's full name
+- **`description`** (string, optional): An arbitrary string that you can attach to a customer object
+
+### Create Charge
+
+Creates a new charge to collect payment from a customer.
+
+- **Connector**: `stripe`
+- **Action**: `create_charge`
+
+#### Config
+
+- **`auth_id`** (string, required): Your Stripe connection ID
+- **`amount`** (integer, required): The amount to charge, in the smallest currency unit (e.g., 1000 for $10.00)
+- **`currency`** (string, required): Three-letter ISO currency code (e.g., usd, eur)
+- **`customer_id`** (string, required): The ID of the customer to charge
+- **`description`** (string, optional): A description for the charge
